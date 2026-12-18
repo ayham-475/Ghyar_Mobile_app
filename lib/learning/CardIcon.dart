@@ -7,23 +7,26 @@ class Cardicon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-     decoration: BoxDecoration(
-       borderRadius: BorderRadius.circular(20),
-       color: Colors.grey[200],
-     ),
-      padding: EdgeInsets.all(10),
-      margin: EdgeInsets.all(10),
+    return Column(
+      children: [
+    Container(
+    decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(20),
+    color: Colors.grey[200],
+    ),
+    padding: EdgeInsets.all(10),
+    margin: EdgeInsets.all(10),
 
-      child:InkWell(
-        onTap:onTap ,
-        child: Column(
-        children: [
-          Icon(icon,size: 50,fontWeight: FontWeight(30),), // Comma, not semicolon
-          Text(name),
-        ],
-      ),
+    child:InkWell(
+    onTap:onTap ,
+    child:
+    Icon(icon,size: 30,fontWeight: FontWeight(30),), // Comma, not semicolon
     )
+    ),
+        Text(name),
+      ],
     );
+
+
   }
 }

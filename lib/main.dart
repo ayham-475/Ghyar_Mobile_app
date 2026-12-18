@@ -1,3 +1,4 @@
+import 'package:first_app/learning/HomePage.dart';
 import 'package:flutter/material.dart';
 import 'HomePage.dart'; // Ensure this matches the exact filename
 
@@ -10,9 +11,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Homepage()
-
+    return MaterialApp(
+      home:Homepage()
     );
   }
 }
