@@ -1,6 +1,7 @@
-import 'package:first_app/learning/HomePage.dart';
+import '/HomePage.dart';
 import 'package:flutter/material.dart';
-import 'HomePage.dart'; // Ensure this matches the exact filename
+import 'HomePage.dart';
+import 'features/auth/login_screen.dart'; // Ensure this matches the exact filename
 
 void main() {
   runApp(const MyApp());
@@ -12,7 +13,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home:Homepage()
+      home:LoginScreen()
+
     );
   }
 }

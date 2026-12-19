@@ -36,12 +36,7 @@ class Cardcategorices extends StatelessWidget {
         Cardicon(icon: Icons.shop_2_outlined, name: 'Shop',onTap: (){
           Navigator.of(context).push(MaterialPageRoute(builder: (context)=>Carts()));
         },),
-
-
       ],
     );
-
-
-
   }
 }

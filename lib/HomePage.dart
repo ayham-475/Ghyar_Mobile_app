@@ -51,7 +51,7 @@ class Homepage extends StatelessWidget {
               ),
               ),
               Cardcategorices(),
-              Cards()
+              // Cards()
             ],
           )),
       ),
