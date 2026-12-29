@@ -9,6 +9,7 @@ class InputFormComponent extends StatelessWidget {
     this.invalidError,
     this.minLength = 0,
     this.isRequired = true,
+    this.isPhone = false, // <-- الإضافة الوحيدة لحقل الجوال
     this.prefixIcon,
     this.suffixIcon,
     this.isPassword = false,
@@ -21,20 +22,21 @@ class InputFormComponent extends StatelessWidget {
   final String? invalidError; // الخطأ الثاني: النص قصير
   final int minLength;        // أقل عدد أحرف أو أرقام
   final bool isRequired;      // إظهار النجمة الحمراء * وفرض الإدخال
+  final bool isPhone;         // تفعيل شكل حقل الجوال اليمني (+967)
   final IconData? prefixIcon; // أيقونة البداية
   final IconData? suffixIcon; // أيقونة النهاية
   final bool isPassword;      // إخفاء النص لكلمة المرور
   final TextInputType keyboardType;
 
-  // القيم الموحدة للألوان والأحجام مطابقة للصورة لكل الحقول
-  static const Color _labelColor = Color(0xFF1E293B);  // لون العنوان الداكن
-  static const Color _textColor = Color(0xFF0F172A);   // لون النص المكتوب
-  static const Color _hintColor = Color(0xFF94A3B8);   // لون النص داخل الحقل
-  static const Color _iconColor = Color(0xFF64748B);   // لون الأيقونات الرمادي
-  static const Color _borderColor = Color(0xFFCBD5E1); // لون الإطار العادي
-  static const Color _focusColor = Color(0xFF1D4ED8);  // لون الإطار عند الضغط
-  static const Color _errorColor = Color(0xFFDC2626);  // لون الخطأ والنجمة *
-  static const double _radius = 12;                    // انحناء الزوايا
+  // القيم الموحدة للألوان والأحجام لكل الحقول
+  static const Color _labelColor = Color(0xFF1E293B);
+  static const Color _textColor = Color(0xFF0F172A);
+  static const Color _hintColor = Color(0xFF94A3B8);
+  static const Color _iconColor = Color(0xFF64748B);
+  static const Color _borderColor = Color(0xFFCBD5E1);
+  static const Color _focusColor = Color(0xFF1D4ED8);
+  static const Color _errorColor = Color(0xFFDC2626);
+  static const double _radius = 12;
 
   OutlineInputBorder _buildBorder(Color color, {double width = 1.2}) {
     return OutlineInputBorder(
@@ -43,8 +45,89 @@ class InputFormComponent extends StatelessWidget {
     );
   }
 
+  // جزء العلم ومفتاح الدولة (+967) والفاصل
+  Widget _buildYemenCode() {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: const SizedBox(
+                width: 22,
+                height: 15,
+                child: Column(
+                  children: [
+                    Expanded(child: ColoredBox(color: Color(0xFFCE1126))),
+                    Expanded(child: ColoredBox(color: Colors.white)),
+                    Expanded(child: ColoredBox(color: Colors.black)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Text(
+              '+967',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: _textColor,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(width: 1, height: 22, color: _borderColor),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // جزء أيقونة الهاتف وزر المسح الدائري (×)
+  Widget _buildPhoneIcons() {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.phone_outlined, size: 20, color: _iconColor),
+            const SizedBox(width: 8),
+            Container(
+              width: 18,
+              height: 18,
+              decoration: const BoxDecoration(
+                color: Color(0xFF94A3B8),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.close, size: 12, color: Colors.white),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    // في الشاشة العربية (RTL): prefixIcon يظهر يميناً و suffixIcon يظهر يساراً
+    final Widget? startIcon = isPhone
+        ? (isRtl ? _buildPhoneIcons() : _buildYemenCode())
+        : (prefixIcon != null
+        ? Icon(prefixIcon, size: 20, color: _iconColor)
+        : null);
+
+    final Widget? endIcon = isPhone
+        ? (isRtl ? _buildYemenCode() : _buildPhoneIcons())
+        : (suffixIcon != null
+        ? Icon(suffixIcon, size: 20, color: _iconColor)
+        : null);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,14 +156,18 @@ class InputFormComponent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
 
-        // 2. حقل الإدخال بحجم وألوان موحدة
+        // 2. حقل الإدخال الموحد
         TextFormField(
-          keyboardType: keyboardType,
+          keyboardType: isPhone ? TextInputType.phone : keyboardType,
           obscureText: isPassword,
+          textDirection: isPhone ? TextDirection.ltr : null,
+          textAlign: isPhone ? TextAlign.left : TextAlign.start,
           cursorColor: _focusColor,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
+
+
             color: _textColor,
           ),
           decoration: InputDecoration(
@@ -93,15 +180,11 @@ class InputFormComponent extends StatelessWidget {
             fillColor: Colors.white,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
+              horizontal: 12,
               vertical: 15,
             ),
-            prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, size: 20, color: _iconColor)
-                : null,
-            suffixIcon: suffixIcon != null
-                ? Icon(suffixIcon, size: 20, color: _iconColor)
-                : null,
+            prefixIcon: startIcon,
+            suffixIcon: endIcon,
             prefixIconConstraints: const BoxConstraints(
               minWidth: 44,
               minHeight: 48,
